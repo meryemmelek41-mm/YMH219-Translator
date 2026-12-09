@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YMH219 - Çok Dilli Sözlük ve Çeviri | Translator</title>
+<style>
+  :root {
+    --primary: #3f51b5;
+    --primary-dark: #283593;
+    --teal: #009688;
+    --danger: #d32f2f;
+    --warn: #f57c00;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #212121;
+    --sub: #666666;
+    --border: #dde1ec;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+  }
+  header h1 { font-size: 1.2rem; }
+  header small { opacity: .85; font-size: .8rem; }
+  .badge {
+    background: rgba(255,255,255,.18);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: .8rem;
+    font-weight: 600;
+  }
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 18px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .card-head {
+    background: var(--primary);
+    color: #fff;
+    padding: 10px 16px;
+    font-size: .92rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-body { padding: 16px; }
+
+  .lang-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 14px;
+  }
+  .lang-bar label {
+    display: block;
+    font-size: .82rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: var(--sub);
+  }
+  select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: .95rem;
+    background: #fff;
+  }
+
+  .text-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .box-label {
+    font-size: .84rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    color: var(--sub);
+  }
+  textarea {
+    width: 100%;
+    height: 170px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+  }
+  textarea:focus { border-color: var(--primary); }
+  textarea[readonly] { background: #f8f9fd; }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .btn {
+    border: none;
+    border-radius: 7px;
+    padding: 10px 16px;
+    font-size: .88rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity .15s;
+  }
+  .btn:hover { opacity: .88; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-warn { background: var(--warn); color: #fff; }
+  .btn-ghost { background: #eceff6; color: #333; }
+
+  .status-bar {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 7px;
+    font-size: .86rem;
+    font-weight: 600;
+    background: #e8eaf6;
+    color: var(--primary-dark);
+  }
+  .status-bar.ok { background: #e8f5e9; color: #2e7d32; }
+  .status-bar.err { background: #ffebee; color: var(--danger); border: 1px solid #ffcdd2; }
+
+  #historyList {
+    list-style: none;
+    max-height: 210px;
+    overflow-y: auto;
+    font-family: Consolas, monospace;
+    font-size: .8rem;
+  }
+  #historyList li {
+    padding: 7px 10px;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+  }
+  #historyList li:hover { background: #eef1fb; }
+  #historyList li:nth-child(odd) { background: #fafbff; }
+
+  @media (max-width: 720px) {
+    .lang-bar, .text-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🌐 YMH219 — Çok Dilli Sözlük ve Çeviri Uygulaması</h1>
+    <small>C# WinForms (HttpClient + async/await + System.Text.Json) | MyMemory API Canlı Demo</small>
+  </div>
+  <span class="badge">Meryem Melek Şimşek | 250541017</span>
+</header>
+
+<div class="container">
+  <div class="card">
+    <div class="card-head">
+      <span>🔤 Metin Çevirisi (MyMemory Translation API)</span>
+      <span style="font-size:.78rem;opacity:.9;">Ücretsiz / Anahtarsız API</span>
+    </div>
+    <div class="card-body">
+      <div class="lang-bar">
+        <div>
+          <label for="srcLang">Kaynak Dil</label>
+          <select id="srcLang"></select>
+        </div>
+        <button class="btn btn-ghost" id="btnSwap" title="Dilleri Değiştir" style="height:40px;">⇄</button>
+        <div>
+          <label for="dstLang">Hedef Dil</label>
+          <select id="dstLang"></select>
+        </div>
+      </div>
+
+      <div class="text-grid">
+        <div>
+          <div class="box-label">
+            <span>Çevrilecek Metin</span>
+            <span id="charCount">0 karakter</span>
+          </div>
+          <textarea id="srcText" placeholder="Çevrilecek metni buraya yazın...">Merhaba! Bugün nesne tabanlı programlama dersi için çeviri uygulaması geliştiriyorum.</textarea>
+        </div>
+        <div>
+          <div class="box-label">
+            <span>Çeviri Sonucu</span>
+            <span id="matchScore"></span>
+          </div>
+          <textarea id="dstText" readonly placeholder="Çeviri sonucu burada görünecek..."></textarea>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnTranslate">🌐 Çevir</button>
+        <button class="btn btn-teal" id="btnSpeak">🔊 Seslendir</button>
+        <button class="btn btn-ghost" id="btnCopy">📋 Kopyala</button>
+        <button class="btn btn-warn" id="btnOfflineTest">📡 Çevrimdışı Hata Testi</button>
+      </div>
+
+      <div id="statusBar" class="status-bar">Hazır — MyMemory API ile anlık çeviri yapabilirsiniz.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span>📋 Çeviri Geçmişi</span>
+      <span id="historyCount" style="font-size:.78rem;opacity:.9;">0 kayıt</span>
+    </div>
+    <div class="card-body">
+      <ul id="historyList"></ul>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnExport">💾 Geçmişi Kaydet (.txt)</button>
+        <button class="btn btn-ghost" id="btnClear">🗑 Temizle</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const LANGUAGES = [
+  { code: 'tr', name: 'Türkçe (TR)', voice: 'tr-TR' },
+  { code: 'en', name: 'İngilizce (EN)', voice: 'en-US' },
+  { code: 'de', name: 'Almanca (DE)', voice: 'de-DE' },
+  { code: 'fr', name: 'Fransızca (FR)', voice: 'fr-FR' },
+  { code: 'es', name: 'İspanyolca (ES)', voice: 'es-ES' },
+  { code: 'it', name: 'İtalyanca (IT)', voice: 'it-IT' },
+  { code: 'ru', name: 'Rusça (RU)', voice: 'ru-RU' },
+  { code: 'ar', name: 'Arapça (AR)', voice: 'ar-SA' },
+  { code: 'ja', name: 'Japonca (JA)', voice: 'ja-JP' },
+  { code: 'ko', name: 'Korece (KO)', voice: 'ko-KR' }
+];
+
+const srcLangEl = document.getElementById('srcLang');
+const dstLangEl = document.getElementById('dstLang');
+const srcTextEl = document.getElementById('srcText');
+const dstTextEl = document.getElementById('dstText');
+const statusBar = document.getElementById('statusBar');
+const btnTranslate = document.getElementById('btnTranslate');
+
+let history = [];
+
+LANGUAGES.forEach(l => {
+  srcLangEl.add(new Option(l.name, l.code));
+  dstLangEl.add(new Option(l.name, l.code));
+});
+srcLangEl.value = 'tr';
+dstLangEl.value = 'en';
+
+function updateCharCount() {
+  document.getElementById('charCount').textContent = `${srcTextEl.value.length} karakter`;
+}
+srcTextEl.addEventListener('input', updateCharCount);
+updateCharCount();
+
+function setStatus(msg, type = '') {
+  statusBar.textContent = msg;
+  statusBar.className = 'status-bar' + (type ? ' ' + type : '');
+}
+
+document.getElementById('btnSwap').onclick = () => {
+  const tmpLang = srcLangEl.value;
+  srcLangEl.value = dstLangEl.value;
+  dstLangEl.value = tmpLang;
+  if (dstTextEl.value.trim()) {
+    const tmpText = srcTextEl.value;
+    srcTextEl.value = dstTextEl.value;
+    dstTextEl.value = tmpText;
+    updateCharCount();
+  }
+};
+
+async function translateNow(simulateOffline = false) {
+  const text = srcTextEl.value.trim();
+  const src = srcLangEl.value;
+  const dst = dstLangEl.value;
+
+  if (!text) {
+    setStatus('❌ Lütfen çevrilecek bir metin girin.', 'err');
+    return;
+  }
+  if (src === dst) {
+    setStatus('❌ Kaynak dil ve hedef dil aynı olamaz. Lütfen farklı diller seçin.', 'err');
+    return;
+  }
+
+  btnTranslate.disabled = true;
+  btnTranslate.textContent = '⏳ Çevriliyor...';
+  setStatus('⏳ API\'ye bağlanılıyor, çeviri yapılıyor...');
+
+  try {
+    if (simulateOffline) {
+      throw new Error('İnternet bağlantısı kurulamadı veya çeviri servisine ulaşılamıyor. Lütfen ağ bağlantınızı kontrol edin.');
+    }
+
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(src + '|' + dst)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Çeviri servisi hata döndürdü (HTTP ${res.status}).`);
+
+    const data = await res.json();
+    if (data.responseStatus !== 200) {
+      throw new Error(`Çeviri API hatası: ${data.responseDetails || 'Bilinmeyen hata'}`);
+    }
+
+    const translated = data.responseData.translatedText;
+    const match = typeof data.responseData.match === 'number' ? Math.round(data.responseData.match * 100) : 100;
+
+    dstTextEl.value = translated;
+    document.getElementById('matchScore').textContent = `Eşleşme: %${match}`;
+
+    const item = {
+      time: new Date().toLocaleTimeString('tr-TR'),
+      src, dst, text, translated
+    };
+    history.unshift(item);
+    renderHistory();
+
+    setStatus(`✅ Çeviri tamamlandı (${src.toUpperCase()} → ${dst.toUpperCase()}).`, 'ok');
+  } catch (err) {
+    setStatus(`⚠️ Ağ / Servis Hatası: ${err.message}`, 'err');
+  } finally {
+    btnTranslate.disabled = false;
+    btnTranslate.textContent = '🌐 Çevir';
+  }
+}
+
+function renderHistory() {
+  const ul = document.getElementById('historyList');
+  ul.innerHTML = '';
+  history.forEach((h, idx) => {
+    const li = document.createElement('li');
+    const kSrc = h.text.length > 35 ? h.text.slice(0, 35) + '...' : h.text;
+    const kDst = h.translated.length > 35 ? h.translated.slice(0, 35) + '...' : h.translated;
+    li.textContent = `[${h.time}] [${h.src.toUpperCase()}→${h.dst.toUpperCase()}] ${kSrc} => ${kDst}`;
+    li.onclick = () => {
+      srcLangEl.value = h.src;
+      dstLangEl.value = h.dst;
+      srcTextEl.value = h.text;
+      dstTextEl.value = h.translated;
+      updateCharCount();
+    };
+    ul.appendChild(li);
+  });
+  document.getElementById('historyCount').textContent = `${history.length} kayıt`;
+}
+
+btnTranslate.onclick = () => translateNow(false);
+document.getElementById('btnOfflineTest').onclick = () => translateNow(true);
+
+document.getElementById('btnSpeak').onclick = () => {
+  const txt = dstTextEl.value.trim();
+  if (!txt) {
+    setStatus('⚠️ Seslendirilecek çeviri metni yok.', 'err');
+    return;
+  }
+  if (!('speechSynthesis' in window)) {
+    setStatus('⚠️ Tarayıcınız sesli okuma özelliğini desteklemiyor.', 'err');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(txt);
+  const langObj = LANGUAGES.find(l => l.code === dstLangEl.value);
+  if (langObj) utter.lang = langObj.voice;
+  window.speechSynthesis.speak(utter);
+  setStatus('🔊 Çeviri seslendiriliyor...', 'ok');
+};
+
+document.getElementById('btnCopy').onclick = async () => {
+  if (!dstTextEl.value.trim()) return;
+  try {
+    await navigator.clipboard.writeText(dstTextEl.value);
+    setStatus('📋 Çeviri panoya kopyalandı.', 'ok');
+  } catch {
+    setStatus('⚠️ Pano erişimi reddedildi.', 'err');
+  }
+};
+
+document.getElementById('btnClear').onclick = () => {
+  history = [];
+  renderHistory();
+  setStatus('Çeviri geçmişi temizlendi.');
+};
+
+document.getElementById('btnExport').onclick = () => {
+  if (history.length === 0) {
+    setStatus('⚠️ Kaydedilecek çeviri geçmişi yok.', 'err');
+    return;
+  }
+  const hdr = `YMH219 - Çok Dilli Sözlük ve Çeviri Geçmişi\nMeryem Melek Şimşek | 250541017\nTarih: ${new Date().toLocaleString('tr-TR')}\n${'─'.repeat(55)}\n\n`;
+  const body = history.map(h =>
+    `[${h.time}] ${h.src.toUpperCase()} → ${h.dst.toUpperCase()}\n  Kaynak : ${h.text}\n  Çeviri : ${h.translated}\n`
+  ).join('\n');
+  const blob = new Blob([hdr + body], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ceviri_gecmisi_${Date.now()}.txt`;
+  a.click();
+};
+</script>
+</body>
+</html>
